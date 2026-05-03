@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Doify — Your Task Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Mulish:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FAFAF7;--surface:#FFFFFF;--surface2:#F4F2ED;--surface3:#ECEAE3;
+  --ink:#1C1B18;--ink2:#6B6860;--ink3:#A8A69F;
+  --sage:#4A7C59;--sage-light:#EBF3EE;--sage-mid:#C8DFD0;
+  --terracotta:#C4622D;--terra-light:#FAF0EB;--terra-mid:#F0C4AC;
+  --gold:#B8942A;--gold-light:#FBF5E6;
+  --border:rgba(28,27,24,0.08);--border2:rgba(28,27,24,0.15);
+  --r:12px;
+}
+body{font-family:'Mulish',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.6}
+h1,h2,h3,h4{font-family:'Playfair Display',serif}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:var(--ink);letter-spacing:-0.02em}
+.nav-logo span{color:var(--sage)}
+.nav-links{display:flex;gap:6px}
+.nav-btn{border:none;border-radius:8px;padding:0.45rem 1.1rem;font-family:'Mulish',sans-serif;font-size:0.8125rem;font-weight:600;cursor:pointer;transition:all 0.15s}
+.nav-btn.ghost{background:transparent;color:var(--ink2)}
+.nav-btn.ghost:hover{background:var(--surface2);color:var(--ink)}
+.nav-btn.solid{background:var(--sage);color:#fff}
+.nav-btn.solid:hover{opacity:0.88}
+
+.page{display:none;animation:fadeIn 0.25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== LANDING ===== */
+.hero{max-width:900px;margin:0 auto;padding:5rem 2rem 4rem;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--sage-light);border:1px solid var(--sage-mid);color:var(--sage);font-size:0.75rem;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;padding:0.35rem 1rem;border-radius:100px;margin-bottom:1.75rem}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--sage);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.hero h1{font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.08;letter-spacing:-0.035em;margin-bottom:1.25rem;color:var(--ink)}
+.hero h1 em{font-style:normal;color:var(--sage)}
+.hero-sub{font-size:1.0625rem;color:var(--ink2);max-width:500px;margin:0 auto 2.5rem;font-weight:400}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:4rem}
+.btn-lg{border:none;border-radius:10px;padding:0.875rem 2rem;font-family:'Mulish',sans-serif;font-size:0.9375rem;font-weight:600;cursor:pointer;transition:all 0.15s}
+.btn-primary{background:var(--sage);color:#fff}
+.btn-primary:hover{opacity:0.85;transform:translateY(-1px)}
+.btn-outline{background:transparent;border:1.5px solid var(--border2);color:var(--ink)}
+.btn-outline:hover{border-color:var(--sage);color:var(--sage)}
+
+.mockup{background:var(--surface);border:1px solid var(--border);border-radius:16px;max-width:560px;margin:0 auto;overflow:hidden;box-shadow:0 2px 40px rgba(0,0,0,0.06)}
+.mockup-bar{background:var(--surface2);padding:0.6rem 1rem;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border)}
+.m-dot{width:9px;height:9px;border-radius:50%}
+.m-dot.r{background:#FF5F57}.m-dot.y{background:#FFBD2E}.m-dot.g{background:#27C93F}
+.mockup-title{font-size:0.75rem;color:var(--ink3);margin:0 auto}
+.mockup-body{padding:1.25rem}
+.m-input-row{display:flex;gap:8px;margin-bottom:12px}
+.m-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.9rem;font-size:0.8125rem;color:var(--ink3)}
+.m-add{background:var(--sage);color:#fff;border:none;border-radius:8px;padding:0.6rem 1rem;font-size:0.8125rem;font-weight:600}
+.m-task{display:flex;align-items:center;gap:10px;padding:0.65rem 0.75rem;border-radius:8px;margin-bottom:6px;background:var(--surface2)}
+.m-check{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--sage-mid);flex-shrink:0}
+.m-check.done{background:var(--sage);border-color:var(--sage);position:relative}
+.m-check.done::after{content:'';position:absolute;left:3px;top:1px;width:8px;height:5px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg)}
+.m-label{font-size:0.8125rem;color:var(--ink2)}.m-label.done{text-decoration:line-through;color:var(--ink3)}
+.m-tag{margin-left:auto;font-size:0.65rem;font-weight:600;padding:2px 8px;border-radius:100px;background:var(--sage-light);color:var(--sage)}
+.m-tag.t{background:var(--terra-light);color:var(--terracotta)}
+
+.features{background:var(--surface);border-top:1px solid var(--border);padding:5rem 2rem}
+.features-inner{max-width:900px;margin:0 auto}
+.features-label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.15em;color:var(--sage);text-align:center;margin-bottom:0.5rem}
+.features h2{font-size:clamp(1.75rem,4vw,2.75rem);text-align:center;letter-spacing:-0.025em;margin-bottom:3.5rem;color:var(--ink)}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}
+.feat-card{background:var(--surface2);border-radius:14px;padding:1.75rem 1.5rem}
+.feat-icon{width:40px;height:40px;border-radius:10px;background:var(--sage-light);display:flex;align-items:center;justify-content:center;margin-bottom:1rem}
+.feat-icon svg{width:18px;height:18px;stroke:var(--sage);fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.feat-card h3{font-family:'Mulish',sans-serif;font-size:0.9375rem;font-weight:700;margin-bottom:0.4rem;color:var(--ink)}
+.feat-card p{font-size:0.8125rem;color:var(--ink2);line-height:1.65}
+
+.cta-section{background:var(--ink);padding:5rem 2rem;text-align:center}
+.cta-section h2{color:#fff;font-size:clamp(1.75rem,4vw,2.75rem);letter-spacing:-0.025em;margin-bottom:0.75rem}
+.cta-section p{color:rgba(255,255,255,0.55);font-size:1rem;margin-bottom:2rem}
+
+footer{padding:1.5rem 2rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
+footer p{font-size:0.75rem;color:var(--ink3)}
+.footer-logo{font-family:'Playfair Display',serif;font-size:1rem;font-weight:900;color:var(--ink3)}
+.footer-logo span{color:var(--sage)}
+
+/* ===== TODO APP ===== */
+.app-layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 57px)}
+.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:1.5rem 1rem}
+.sidebar-head{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:900;color:var(--ink);margin-bottom:1.5rem;padding:0 0.5rem}
+.sidebar-head span{color:var(--sage)}
+.progress-ring-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:1.5rem;padding:1rem;background:var(--surface2);border-radius:12px}
+.progress-ring{position:relative;width:70px;height:70px}
+.progress-ring svg{transform:rotate(-90deg)}
+.ring-track{fill:none;stroke:var(--surface3);stroke-width:6}
+.ring-fill{fill:none;stroke:var(--sage);stroke-width:6;stroke-linecap:round;stroke-dasharray:188;transition:stroke-dashoffset 0.5s ease}
+.ring-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--sage)}
+.prog-text{font-size:0.75rem;color:var(--ink2);margin-top:6px;font-weight:500}
+.sidebar-section{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink3);padding:0 0.5rem;margin:1rem 0 0.4rem}
+.filter-btn-s{width:100%;text-align:left;border:none;background:transparent;padding:0.45rem 0.6rem;border-radius:8px;font-family:'Mulish',sans-serif;font-size:0.8125rem;color:var(--ink2);cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.12s;font-weight:500}
+.filter-btn-s:hover{background:var(--surface2);color:var(--ink)}
+.filter-btn-s.active{background:var(--sage-light);color:var(--sage);font-weight:600}
+.filter-count{margin-left:auto;font-size:0.7rem;background:var(--surface3);padding:1px 7px;border-radius:100px;color:var(--ink3)}
+.filter-btn-s.active .filter-count{background:var(--sage-mid);color:var(--sage)}
+.cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.app-main{padding:2rem}
+.app-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.75rem}
+.app-title{font-size:1.75rem;letter-spacing:-0.025em;color:var(--ink)}
+.date-label{font-size:0.8125rem;color:var(--ink3);font-weight:400}
+
+.add-form{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1.5rem}
+.add-row{display:flex;gap:8px;margin-bottom:10px}
+.add-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:0.7rem 1rem;font-family:'Mulish',sans-serif;font-size:0.9375rem;color:var(--ink);outline:none;transition:border-color 0.15s}
+.add-input:focus{border-color:var(--sage)}
+.add-input::placeholder{color:var(--ink3)}
+.add-btn-main{background:var(--sage);color:#fff;border:none;border-radius:9px;padding:0.7rem 1.25rem;font-family:'Mulish',sans-serif;font-size:0.875rem;font-weight:700;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:opacity 0.15s}
+.add-btn-main:hover{opacity:0.85}
+.meta-row{display:flex;gap:8px;flex-wrap:wrap}
+.meta-sel{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:0.35rem 0.7rem;font-family:'Mulish',sans-serif;font-size:0.8rem;color:var(--ink2);outline:none;cursor:pointer}
+
+.tasks-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem}
+.tasks-label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink3)}
+.clear-btn{font-family:'Mulish',sans-serif;font-size:0.75rem;color:var(--terracotta);background:none;border:none;cursor:pointer;padding:3px 8px;border-radius:5px;transition:background 0.12s}
+.clear-btn:hover{background:var(--terra-light)}
+.task-list{display:flex;flex-direction:column;gap:7px}
+.task-card{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:0.875rem 1rem;display:flex;align-items:flex-start;gap:10px;transition:border-color 0.15s,opacity 0.2s;animation:slideIn 0.2s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.task-card:hover{border-color:var(--border2)}
+.task-card.done{opacity:0.5}
+.task-check-btn{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;cursor:pointer;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all 0.15s;background:none}
+.task-check-btn:hover{border-color:var(--sage)}
+.task-check-btn.checked{background:var(--sage);border-color:var(--sage)}
+.task-check-btn.checked::after{content:'';display:block;width:10px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px)}
+.task-body{flex:1;min-width:0}
+.task-text{font-size:0.9rem;color:var(--ink);line-height:1.4;word-break:break-word}
+.task-card.done .task-text{text-decoration:line-through;color:var(--ink3)}
+.task-meta-row{display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap}
+.task-tag{font-size:0.65rem;font-weight:700;padding:2px 8px;border-radius:100px;text-transform:uppercase;letter-spacing:0.04em}
+.tag-work{background:var(--sage-light);color:var(--sage)}
+.tag-personal{background:var(--gold-light);color:var(--gold)}
+.tag-health{background:var(--terra-light);color:var(--terracotta)}
+.tag-other{background:var(--surface3);color:var(--ink3)}
+.priority-pip{width:6px;height:6px;border-radius:50%}
+.p-high{background:var(--terracotta)}.p-medium{background:var(--gold)}.p-low{background:var(--sage)}
+.task-due{font-size:0.7rem;color:var(--ink3)}
+.task-due.overdue{color:var(--terracotta);font-weight:600}
+.task-del{border:none;background:none;cursor:pointer;color:var(--ink3);border-radius:6px;padding:3px 5px;transition:all 0.12s;opacity:0;margin-left:auto}
+.task-card:hover .task-del{opacity:1}
+.task-del:hover{color:var(--terracotta);background:var(--terra-light)}
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--ink3)}
+.empty-state h3{font-family:'Mulish',sans-serif;font-size:0.9375rem;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.empty-state p{font-size:0.8125rem}
+.section-sep{font-size:0.65rem;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--ink3);margin:1.25rem 0 0.5rem;padding:0 2px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Do<span>ify</span></div>
+  <div class="nav-links">
+    <button class="nav-btn ghost" onclick="showPage('landing')">Home</button>
+    <button class="nav-btn ghost" onclick="scrollToFeatures()">Features</button>
+    <button class="nav-btn solid" onclick="showPage('app')">Open App</button>
+  </div>
+</nav>
+
+<!-- LANDING PAGE -->
+<div class="page active" id="page-landing">
+  <div class="hero">
+    <div class="hero-badge"><span class="badge-dot"></span>Now with smart filters &amp; history</div>
+    <h1>Your tasks,<br><em>beautifully</em> organized</h1>
+    <p class="hero-sub">Doify is a calm, focused task manager that helps you stay on top of what matters — without the overwhelm.</p>
+    <div class="hero-actions">
+      <button class="btn-lg btn-primary" onclick="showPage('app')">Start for free</button>
+      <button class="btn-lg btn-outline" onclick="document.getElementById('features-section').scrollIntoView({behavior:'smooth'})">See features →</button>
+    </div>
+    <div class="mockup">
+      <div class="mockup-bar">
+        <div class="m-dot r"></div><div class="m-dot y"></div><div class="m-dot g"></div>
+        <div class="mockup-title">Doify — My Tasks</div>
+      </div>
+      <div class="mockup-body">
+        <div class="m-input-row">
+          <div class="m-input">Add a new task...</div>
+          <div class="m-add">+ Add</div>
+        </div>
+        <div class="m-task"><div class="m-check"></div><span class="m-label">Review design proposals for Q3</span><span class="m-tag">Work</span></div>
+        <div class="m-task"><div class="m-check"></div><span class="m-label">Plan weekend hiking trip</span><span class="m-tag t">Personal</span></div>
+        <div class="m-task" style="opacity:0.55"><div class="m-check done"></div><span class="m-label done">Morning run — 5km</span><span class="m-tag">Health</span></div>
+        <div class="m-task"><div class="m-check"></div><span class="m-label">Send invoice to client</span><span class="m-tag">Work</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features" id="features-section">
+    <div class="features-inner">
+      <div class="features-label">Why Doify</div>
+      <h2>Everything you need to stay focused</h2>
+      <div class="features-grid">
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <h3>Smart task tracking</h3>
+          <p>Mark tasks done with one click. Completed tasks stay visible so you can celebrate progress, not hide it.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></svg></div>
+          <h3>Categories &amp; priorities</h3>
+          <p>Tag tasks as Work, Personal, Health, or Other. Set High, Medium, or Low priority to focus on what matters.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <h3>Due date reminders</h3>
+          <p>Assign due dates to your tasks and get clear visual cues when deadlines are approaching or overdue.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <h3>Progress ring</h3>
+          <p>A beautiful circular progress indicator shows your completion rate at a glance — stay motivated every day.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></div>
+          <h3>Instant filtering</h3>
+          <p>Filter by All, Active, Completed, or any category from the sidebar — your view updates instantly.</p>
+        </div>
+        <div class="feat-card">
+          <div class="feat-icon"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+          <h3>Calm, focused design</h3>
+          <p>No clutter, no distractions. Doify is designed with breathing room so your mind stays clear and productive.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-section">
+    <h2>Start organizing today.</h2>
+    <p>Free forever. No account needed. Just open and go.</p>
+    <button class="btn-lg btn-primary" onclick="showPage('app')">Open Doify →</button>
+  </div>
+
+  <footer>
+    <div class="footer-logo">Do<span>ify</span></div>
+    <p>Built with care. Free forever.</p>
+    <p>© 2026 Doify</p>
+  </footer>
+</div>
+
+<!-- TODO APP PAGE -->
+<div class="page" id="page-app">
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-head">Do<span>ify</span></div>
+      <div class="progress-ring-wrap">
+        <div class="progress-ring">
+          <svg width="70" height="70" viewBox="0 0 70 70">
+            <circle class="ring-track" cx="35" cy="35" r="30"/>
+            <circle class="ring-fill" id="ringFill" cx="35" cy="35" r="30"/>
+          </svg>
+          <div class="ring-label" id="ringPct">0%</div>
+        </div>
+        <div class="prog-text" id="progText">0 of 0 done</div>
+      </div>
+      <div class="sidebar-section">Views</div>
+      <button class="filter-btn-s active" data-filter="all" onclick="setFilter('all',this)">
+        <span>📋</span> All Tasks <span class="filter-count" id="cnt-all">0</span>
+      </button>
+      <button class="filter-btn-s" data-filter="active" onclick="setFilter('active',this)">
+        <span>⏳</span> Active <span class="filter-count" id="cnt-active">0</span>
+      </button>
+      <button class="filter-btn-s" data-filter="done" onclick="setFilter('done',this)">
+        <span>✅</span> Completed <span class="filter-count" id="cnt-done">0</span>
+      </button>
+      <div class="sidebar-section">Categories</div>
+      <button class="filter-btn-s" data-filter="work" onclick="setFilter('work',this)">
+        <span class="cat-dot" style="background:#4A7C59"></span> Work <span class="filter-count" id="cnt-work">0</span>
+      </button>
+      <button class="filter-btn-s" data-filter="personal" onclick="setFilter('personal',this)">
+        <span class="cat-dot" style="background:#B8942A"></span> Personal <span class="filter-count" id="cnt-personal">0</span>
+      </button>
+      <button class="filter-btn-s" data-filter="health" onclick="setFilter('health',this)">
+        <span class="cat-dot" style="background:#C4622D"></span> Health <span class="filter-count" id="cnt-health">0</span>
+      </button>
+      <button class="filter-btn-s" data-filter="other" onclick="setFilter('other',this)">
+        <span class="cat-dot" style="background:#A8A69F"></span> Other <span class="filter-count" id="cnt-other">0</span>
+      </button>
+    </div>
+
+    <div class="app-main">
+      <div class="app-header">
+        <h2 class="app-title">My Tasks</h2>
+        <span class="date-label" id="dateLabel"></span>
+      </div>
+      <div class="add-form">
+        <div class="add-row">
+          <input class="add-input" id="taskInput" type="text" placeholder="What needs to get done?" maxlength="200" autocomplete="off">
+          <button class="add-btn-main" id="addBtn">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg>
+            Add Task
+          </button>
+        </div>
+        <div class="meta-row">
+          <select class="meta-sel" id="catSel">
+            <option value="work">Work</option>
+            <option value="personal">Personal</option>
+            <option value="health">Health</option>
+            <option value="other">Other</option>
+          </select>
+          <select class="meta-sel" id="priSel">
+            <option value="medium">Medium priority</option>
+            <option value="high">High priority</option>
+            <option value="low">Low priority</option>
+          </select>
+          <input class="meta-sel" id="dueSel" type="date" title="Due date">
+        </div>
+      </div>
+      <div class="tasks-header">
+        <span class="tasks-label" id="tasksLabel">All tasks</span>
+        <button class="clear-btn" onclick="clearDone()">Clear completed</button>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('doify') || '[]');
+let currentFilter = 'all';
+
+function tomorrow(extra=0){
+  const d=new Date(); d.setDate(d.getDate()+1+extra);
+  return d.toISOString().split('T')[0];
+}
+
+if (!tasks.length) {
+  tasks = [
+    {id:1,text:'Review Q3 design proposals',done:false,cat:'work',priority:'high',due:tomorrow(),created:Date.now()-4},
+    {id:2,text:'Plan weekend hiking trip',done:false,cat:'personal',priority:'medium',due:'',created:Date.now()-3},
+    {id:3,text:'Morning run — 5km',done:true,cat:'health',priority:'low',due:'',created:Date.now()-2},
+    {id:4,text:'Send invoice to client',done:false,cat:'work',priority:'high',due:tomorrow(1),created:Date.now()-1},
+  ];
+  save();
+}
+
+function save(){ localStorage.setItem('doify', JSON.stringify(tasks)); }
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(id==='app') render();
+  window.scrollTo(0,0);
+}
+
+function scrollToFeatures(){
+  showPage('landing');
+  setTimeout(()=>document.getElementById('features-section').scrollIntoView({behavior:'smooth'}),80);
+}
+
+function setFilter(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn-s').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function addTask(){
+  const text=document.getElementById('taskInput').value.trim();
+  if(!text) return;
+  tasks.unshift({
+    id:Date.now(),text,done:false,
+    cat:document.getElementById('catSel').value,
+    priority:document.getElementById('priSel').value,
+    due:document.getElementById('dueSel').value,
+    created:Date.now()
+  });
+  document.getElementById('taskInput').value='';
+  document.getElementById('dueSel').value='';
+  save(); render();
+}
+
+function toggleTask(id){
+  const t=tasks.find(t=>t.id===id);
+  if(t){t.done=!t.done;save();render();}
+}
+
+function deleteTask(id){
+  tasks=tasks.filter(t=>t.id!==id);
+  save();render();
+}
+
+function clearDone(){
+  tasks=tasks.filter(t=>!t.done);
+  save();render();
+}
+
+function fmtDue(str){
+  if(!str) return null;
+  const [y,m,d]=str.split('-').map(Number);
+  const today=new Date();today.setHours(0,0,0,0);
+  const due=new Date(y,m-1,d);
+  const diff=Math.round((due-today)/86400000);
+  if(diff<0) return {label:`${Math.abs(diff)}d overdue`,overdue:true};
+  if(diff===0) return {label:'Due today',overdue:false};
+  if(diff===1) return {label:'Due tomorrow',overdue:false};
+  return {label:due.toLocaleDateString('en',{month:'short',day:'numeric'}),overdue:false};
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function render(){
+  let filtered=[...tasks];
+  if(currentFilter==='active') filtered=filtered.filter(t=>!t.done);
+  else if(currentFilter==='done') filtered=filtered.filter(t=>t.done);
+  else if(['work','personal','health','other'].includes(currentFilter)) filtered=filtered.filter(t=>t.cat===currentFilter);
+
+  const active=filtered.filter(t=>!t.done);
+  const done=filtered.filter(t=>t.done);
+  const container=document.getElementById('taskList');
+
+  const taskHTML=t=>{
+    const due=fmtDue(t.due);
+    return `<div class="task-card${t.done?' done':''}" data-id="${t.id}">
+      <button class="task-check-btn${t.done?' checked':''}" onclick="toggleTask(${t.id})"></button>
+      <div class="task-body">
+        <div class="task-text">${escHtml(t.text)}</div>
+        <div class="task-meta-row">
+          <span class="task-tag tag-${t.cat}">${t.cat}</span>
+          <span class="priority-pip p-${t.priority}" title="${t.priority} priority"></span>
+          ${due?`<span class="task-due${due.overdue?' overdue':''}">${due.label}</span>`:''}
+        </div>
+      </div>
+      <button class="task-del" onclick="deleteTask(${t.id})" title="Delete">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 3h9M5 3V2h3v1M4 3l.5 8h4L9 3"/></svg>
+      </button>
+    </div>`;
+  };
+
+  if(!filtered.length){
+    container.innerHTML=`<div class="empty-state"><h3>No tasks here</h3><p>Try a different filter or add a new task above.</p></div>`;
+  } else {
+    let html='';
+    if(active.length) html+=active.map(taskHTML).join('');
+    if(done.length){
+      if(active.length) html+=`<div class="section-sep">Completed (${done.length})</div>`;
+      html+=done.map(taskHTML).join('');
+    }
+    container.innerHTML=html;
+  }
+
+  const total=tasks.length, doneCount=tasks.filter(t=>t.done).length;
+  const pct=total?Math.round(doneCount/total*100):0;
+  document.getElementById('ringFill').style.strokeDashoffset=188-(188*pct/100);
+  document.getElementById('ringPct').textContent=pct+'%';
+  document.getElementById('progText').textContent=`${doneCount} of ${total} done`;
+
+  document.getElementById('cnt-all').textContent=tasks.length;
+  document.getElementById('cnt-active').textContent=tasks.filter(t=>!t.done).length;
+  document.getElementById('cnt-done').textContent=tasks.filter(t=>t.done).length;
+  document.getElementById('cnt-work').textContent=tasks.filter(t=>t.cat==='work').length;
+  document.getElementById('cnt-personal').textContent=tasks.filter(t=>t.cat==='personal').length;
+  document.getElementById('cnt-health').textContent=tasks.filter(t=>t.cat==='health').length;
+  document.getElementById('cnt-other').textContent=tasks.filter(t=>t.cat==='other').length;
+
+  const labels={all:'All tasks',active:'Active tasks',done:'Completed',work:'Work',personal:'Personal',health:'Health',other:'Other'};
+  document.getElementById('tasksLabel').textContent=labels[currentFilter];
+}
+
+document.getElementById('addBtn').addEventListener('click', addTask);
+document.getElementById('taskInput').addEventListener('keydown', e=>{ if(e.key==='Enter') addTask(); });
+
+const now=new Date();
+document.getElementById('dateLabel').textContent=now.toLocaleDateString('en',{weekday:'long',month:'long',day:'numeric'});
+
+render();
+</script>
+</body>
+</html>
